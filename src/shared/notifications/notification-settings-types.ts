@@ -41,6 +41,8 @@ export type NotificationSettings = {
   notifyHiddenWorkspaces: boolean
   /** macOS Dock unread-workspace count. Local only. */
   dockUnreadBadge: boolean
+  /** Speak a short local TTS announcement naming the Bot/workspace/task on background alerts. Off by default. */
+  spokenAnnouncementEnabled: boolean
 }
 
 /** The switches a host applies to its own phone pushes; sounds and per-source mutes stay with each client. */
@@ -59,8 +61,17 @@ export function getEffectiveNotificationSoundId(
   return settings.customSoundId ?? (settings.customSoundPath ? 'custom' : 'system')
 }
 
-/** Main asks the trusted renderer to play a sound it muted a banner for. */
-export { NOTIFICATION_PLAY_SOUND_REQUESTED_CHANNEL } from './notification-channels'
+/** Main asks the trusted renderer to play a sound or speak an announcement for a delivered banner. */
+export {
+  NOTIFICATION_PLAY_SOUND_REQUESTED_CHANNEL,
+  NOTIFICATION_SPEAK_REQUESTED_CHANNEL
+} from './notification-channels'
+
+export type NotificationSpeakRequest = {
+  readonly text: string
+  readonly lang: string
+  readonly volume: number
+}
 
 export type NotificationEventSource = 'agent-task-complete' | 'terminal-bell' | 'test'
 

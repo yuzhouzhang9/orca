@@ -51,6 +51,10 @@ export type NotificationsApi = {
   playSound: (options?: { force?: boolean; volume?: number }) => Promise<NotificationSoundResult>
   /** Main showed a banner silent for a sound chosen in Settings; play it here. */
   onPlayRequested: (callback: (soundId: string, volume: number) => void) => () => void
+  /** Main delivered a banner with spoken task announcements enabled; speak it here. */
+  onSpeakRequested: (
+    callback: (request: { text: string; lang: string; volume: number }) => void
+  ) => () => void
 }
 
 export type MacosTccPromptsApi = {
