@@ -1,6 +1,9 @@
 import { ipcRenderer } from 'electron'
 import { subscribeToIpc } from '../subscribe-to-ipc'
-import { NOTIFICATION_PLAY_SOUND_REQUESTED_CHANNEL } from '../../../shared/notifications/notification-channels'
+import {
+  NOTIFICATION_PLAY_SOUND_REQUESTED_CHANNEL,
+  NOTIFICATION_SPEAK_REQUESTED_CHANNEL
+} from '../../../shared/notifications/notification-channels'
 import type {
   NotificationAttentionAcknowledgement,
   NotificationDispatchRequest,
@@ -77,6 +80,23 @@ export const notificationsApi = {
       }
     }
     return subscribeToIpc(NOTIFICATION_PLAY_SOUND_REQUESTED_CHANNEL, listener)
+  },
+  onSpeakRequested: (
+    callback: (request: { text: string; lang: string; volume: number }) => void
+  ): (() => void) => {
+    const listener = (
+      _event: unknown,
+      input?: { text?: unknown; lang?: unknown; volume?: unknown }
+    ): void => {
+      if (
+        typeof input?.text === 'string' &&
+        typeof input.lang === 'string' &&
+        typeof input.volume === 'number'
+      ) {
+        callback({ text: input.text, lang: input.lang, volume: input.volume })
+      }
+    }
+    return subscribeToIpc(NOTIFICATION_SPEAK_REQUESTED_CHANNEL, listener)
   },
   playSound: async (options?: {
     force?: boolean

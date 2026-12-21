@@ -1077,6 +1077,11 @@
           "badge": "角标",
           "unread": "未读"
         }
+      },
+      "spokenAnnouncements": {
+        "label": "任务完成语音播报",
+        "description": "后台任务完成或需要你确认时，用系统语音播报具体 Bot、工作区或任务名称。默认关闭。",
+        "testButton": "测试语音"
       }
     },
     "general": {
@@ -26728,6 +26733,18 @@
     "agentFallback": "智能体",
     "agentTaskComplete": {
       "fallbackBody": "{{agentLabel}} {{statusText}}。"
+    },
+    "spoken": {
+      "test": "Orca 任务完成语音播报已开启。",
+      "bell": "{{subject}} 需要关注",
+      "finished": "{{subject}} 任务已完成",
+      "finishedWithTask": "{{subject}} 的 {{task}} 任务已完成",
+      "needsInput": "{{subject}} 需要你确认",
+      "needsInputWithTask": "{{subject}} 的 {{task}} 需要你确认",
+      "failed": "{{subject}} 任务执行失败",
+      "failedWithTask": "{{subject}} 的 {{task}} 执行失败",
+      "stopped": "{{subject}} 已停止",
+      "stoppedWithTask": "{{subject}} 的 {{task}} 已停止"
     }
   },
   "sidebar": {

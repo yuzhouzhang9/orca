@@ -2520,6 +2520,11 @@
           "badge": "標記",
           "unread": "未讀"
         }
+      },
+      "spokenAnnouncements": {
+        "label": "任務完成語音播報",
+        "description": "背景任務完成或需要你確認時，使用系統語音播報具體 Bot、工作區或任務名稱。預設關閉。",
+        "testButton": "測試語音"
       }
     },
     "automaticUpdates": {
@@ -27738,6 +27743,18 @@
     "agentFallback": "代理程式",
     "agentTaskComplete": {
       "fallbackBody": "{{agentLabel}} {{statusText}}。"
+    },
+    "spoken": {
+      "test": "Orca 任務完成語音播報已開啟。",
+      "bell": "{{subject}} 需要關注",
+      "finished": "{{subject}} 任務已完成",
+      "finishedWithTask": "{{subject}} 的 {{task}} 任務已完成",
+      "needsInput": "{{subject}} 需要你確認",
+      "needsInputWithTask": "{{subject}} 的 {{task}} 需要你確認",
+      "failed": "{{subject}} 任務執行失敗",
+      "failedWithTask": "{{subject}} 的 {{task}} 執行失敗",
+      "stopped": "{{subject}} 已停止",
+      "stoppedWithTask": "{{subject}} 的 {{task}} 已停止"
     }
   },
   "sessionSearch": {

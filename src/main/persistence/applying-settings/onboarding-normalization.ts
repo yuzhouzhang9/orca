@@ -70,7 +70,11 @@ export function normalizeNotificationSettings(value: unknown): NotificationSetti
       candidate.notifyHiddenWorkspaces,
       defaults.notifyHiddenWorkspaces
     ),
-    dockUnreadBadge: booleanOr(candidate.dockUnreadBadge, defaults.dockUnreadBadge)
+    dockUnreadBadge: booleanOr(candidate.dockUnreadBadge, defaults.dockUnreadBadge),
+    spokenAnnouncementEnabled: booleanOr(
+      candidate.spokenAnnouncementEnabled,
+      defaults.spokenAnnouncementEnabled
+    )
   }
 }
 
@@ -108,9 +112,11 @@ export function persistedNotificationSettingsRepaired(
   const raw = value as Record<string, unknown>
   return Object.entries(normalized).some(
     ([key, normalizedValue]) =>
-      // Why: a missing Dock flag reads as off; writing it alone is not worth an upgrade-time profile save.
-      !(key === 'dockUnreadBadge' && raw[key] === undefined) &&
-      !sameNotificationSettingValue(raw[key], normalizedValue)
+      // Why: missing optional client-only flags read as off; writing them alone is not worth an upgrade-time profile save.
+      !(
+        (key === 'dockUnreadBadge' || key === 'spokenAnnouncementEnabled') &&
+        raw[key] === undefined
+      ) && !sameNotificationSettingValue(raw[key], normalizedValue)
   )
 }
 

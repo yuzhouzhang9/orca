@@ -2,7 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { Button } from '../../ui/button'
-import { BellRing, Bot, CircleDot, EyeOff, MessageCircleQuestion, Siren } from 'lucide-react'
+import {
+  BellRing,
+  Bot,
+  CircleDot,
+  EyeOff,
+  MessageCircleQuestion,
+  Siren,
+  Volume2
+} from 'lucide-react'
 import { isMac } from '@/app-shell/chrome/app-window-chrome'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useAppStore } from '@/store/index'
@@ -15,6 +23,8 @@ import { NotificationHostToggles } from './NotificationHostToggles'
 import { NotificationSoundSection } from './NotificationSoundSection'
 import { PerfNoticeToggles } from './PerfNoticeToggles'
 import { sendNotificationSettingsTestNotification } from '@/components/notifications/notification-test-delivery'
+import { speakDesktopNotification } from '@/lib/notifications/desktop-notification-speech'
+import { i18n } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 
 type NotificationVolumeDraftState = {
@@ -249,6 +259,22 @@ export function NotificationsPane({
         />
 
         <NotificationSettingToggle
+          icon={<Volume2 className="size-4" />}
+          label={t('settings.notifications.spokenAnnouncements.label', 'Spoken task announcements')}
+          description={t(
+            'settings.notifications.spokenAnnouncements.description',
+            'Speak the Bot, workspace, or task name when a background task finishes or needs your input. Off by default.'
+          )}
+          checked={notificationSettings.spokenAnnouncementEnabled}
+          disabled={!notificationSettings.enabled}
+          onToggle={() =>
+            void updateNotificationSettings({
+              spokenAnnouncementEnabled: !notificationSettings.spokenAnnouncementEnabled
+            })
+          }
+        />
+
+        <NotificationSettingToggle
           label={t('auto.components.settings.NotificationsPane.badd7ed4cf', 'Mute while focused')}
           description={t(
             'auto.components.settings.NotificationsPane.2772d2f257',
@@ -276,6 +302,27 @@ export function NotificationsPane({
             <BellRing className="size-3.5" />
             {t('auto.components.settings.NotificationsPane.f5b0498e1f', 'Send test notification')}
           </Button>
+          {notificationSettings.spokenAnnouncementEnabled ? (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!notificationSettings.enabled}
+              onClick={() =>
+                speakDesktopNotification(
+                  {
+                    text: t('notifications.spoken.test', 'Orca voice announcements are enabled.'),
+                    lang: i18n.language || 'en',
+                    volume: volumeDraft
+                  },
+                  { immediate: true }
+                )
+              }
+              className="h-auto min-h-8 max-w-full whitespace-normal"
+            >
+              <Volume2 className="size-3.5" />
+              {t('settings.notifications.spokenAnnouncements.testButton', 'Test voice')}
+            </Button>
+          ) : null}
         </div>
       </SettingsGroup>
     </>

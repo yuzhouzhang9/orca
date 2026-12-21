@@ -2705,6 +2705,11 @@
           "label": "Large chat history",
           "description": "Suggest deleting chats with their workspace when history takes up too much space."
         }
+      },
+      "spokenAnnouncements": {
+        "label": "Spoken task announcements",
+        "description": "Speak the Bot, workspace, or task name when a background task finishes or needs your input. Off by default.",
+        "testButton": "Test voice"
       }
     },
     "automaticUpdates": {
@@ -27830,7 +27835,19 @@
     "agentTaskComplete": {
       "fallbackBody": "{{agentLabel}} {{statusText}}."
     },
-    "agentFallback": "Agent"
+    "agentFallback": "Agent",
+    "spoken": {
+      "test": "Orca voice announcements are enabled.",
+      "bell": "Attention requested in {{subject}}",
+      "finished": "{{subject}} task finished",
+      "finishedWithTask": "{{subject}} finished {{task}}",
+      "needsInput": "{{subject}} needs your input",
+      "needsInputWithTask": "{{subject}} needs your input on {{task}}",
+      "failed": "{{subject}} task failed",
+      "failedWithTask": "{{subject}} failed on {{task}}",
+      "stopped": "{{subject}} stopped",
+      "stoppedWithTask": "{{subject}} stopped on {{task}}"
+    }
   },
   "sessionSearch": {
     "panel": {

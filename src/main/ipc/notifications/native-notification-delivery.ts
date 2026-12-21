@@ -31,6 +31,7 @@ import {
   closeDesktopNotification,
   showDesktopNotification
 } from '../../notifications/desktop-notification'
+import { requestSpokenNotificationAnnouncement } from './native-notification-speech'
 
 export function deliverNativeNotification(
   args: NotificationDispatchRequest,
@@ -123,15 +124,21 @@ export function deliverNativeNotification(
         return { delivered: false, reason: 'not-displayed' }
       }
       recordNotificationDeliveryOutcome('delivered')
+      requestSpokenNotificationAnnouncement(args, settings)
       return { delivered: true }
     })
   }
 
   if (submitted instanceof Promise) {
     // Why: a stalled Linux service never receives the banner, so it is not announced.
-    return submitted.then((shown) =>
-      shown ? { delivered: true } : { delivered: false, reason: 'not-displayed' }
-    )
+    return submitted.then((shown) => {
+      if (!shown) {
+        return { delivered: false, reason: 'not-displayed' }
+      }
+      requestSpokenNotificationAnnouncement(args, settings)
+      return { delivered: true }
+    })
   }
+  requestSpokenNotificationAnnouncement(args, settings)
   return { delivered: true }
 }

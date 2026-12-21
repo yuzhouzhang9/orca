@@ -3527,6 +3527,19 @@
       "selected_other": "{{count}} of {{total}}"
     }
   },
+  "notifications": {
+    "spoken": {
+      "bell": "Attention requested in {{subject}}",
+      "failed": "{{subject}} task failed",
+      "failedWithTask": "{{subject}} failed on {{task}}",
+      "finished": "{{subject}} task finished",
+      "finishedWithTask": "{{subject}} finished {{task}}",
+      "needsInput": "{{subject}} needs your input",
+      "needsInputWithTask": "{{subject}} needs your input on {{task}}",
+      "stopped": "{{subject}} stopped",
+      "stoppedWithTask": "{{subject}} stopped on {{task}}"
+    }
+  },
   "perfNotices": {
     "hiddenTabs": {
       "descriptionOneHour_one": "You have {{count}} tab you haven't viewed in over an hour. Turn on Memory Saver to free up its memory.",
