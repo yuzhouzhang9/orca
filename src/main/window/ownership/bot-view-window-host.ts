@@ -4,6 +4,7 @@ import {
   OWNERSHIP_GET_BOT_VIEW_STATE_CHANNEL,
   OWNERSHIP_OPEN_BOT_VIEW_CHANNEL,
   OWNERSHIP_SAVE_BOT_VIEW_STATE_CHANNEL,
+  OWNERSHIP_SET_ACTIVE_BOT_TARGET_CHANNEL,
   OWNERSHIP_UPDATE_BOT_VIEW_TITLE_CHANNEL,
   createInitialBotViewPayload,
   parseBotViewTarget,
@@ -18,7 +19,7 @@ import type {
 } from '../../../shared/window-ownership/window-ownership-contracts'
 import type { NativeSettingsProjection } from '../../core-desktop/native-settings-projection'
 import { scheduleRebuildAppMenu } from '../../menu/app-menu-rebuild-scheduler'
-import { appWindowByKey, windowOfSender } from '../app-window-registry'
+import { appWindowByKey, onAppWindowsChanged, windowOfSender } from '../app-window-registry'
 import { appWindowList } from '../window-list/app-window-list-coordinator'
 import type { SecondaryAppWindowKind } from '../window-list/window-list-types'
 import { seedAndResolveNewSecondaryWindowBounds } from './secondary-full-window-opener'
@@ -33,6 +34,8 @@ export type BotViewWindowHost = {
   getBotViewState(windowKey: string): BotViewWindowPayload | null
   saveBotViewState(windowKey: string, payload: BotViewWindowPayload): boolean
   updateBotViewTitle(windowKey: string, title: string): boolean
+  getWindowActiveBotTarget(windowKey: string): BotViewTarget | null
+  setWindowActiveBotTarget(windowKey: string, target: BotViewTarget | null): boolean
 }
 
 let activeBotViewWindowHost: BotViewWindowHost | null = null
@@ -54,6 +57,12 @@ export function createBotViewWindowHost(deps: {
   readonly nativeSettings: NativeSettingsProjection | null
 }): BotViewWindowHost & { dispose(): void } {
   const { openSecondaryFullWindow, nativeSettings } = deps
+  const activeBotByWindowKey = new Map<string, BotViewTarget>()
+  const unsubscribeWindows = onAppWindowsChanged(({ type, entry }) => {
+    if (type === 'unregistered' && activeBotByWindowKey.delete(entry.windowKey)) {
+      scheduleRebuildAppMenu()
+    }
+  })
 
   const host: BotViewWindowHost = {
     openBotView(target, options) {
@@ -113,6 +122,32 @@ export function createBotViewWindowHost(deps: {
         scheduleRebuildAppMenu()
       }
       return true
+    },
+
+    getWindowActiveBotTarget(windowKey) {
+      return activeBotByWindowKey.get(windowKey) ?? null
+    },
+
+    setWindowActiveBotTarget(windowKey, target) {
+      const prev = activeBotByWindowKey.get(windowKey) ?? null
+      const same =
+        prev === target ||
+        (prev !== null &&
+          target !== null &&
+          prev.hostId === target.hostId &&
+          prev.botId === target.botId &&
+          prev.homeWorkspaceKey === target.homeWorkspaceKey &&
+          prev.title === target.title)
+      if (same) {
+        return true
+      }
+      if (target) {
+        activeBotByWindowKey.set(windowKey, target)
+      } else {
+        activeBotByWindowKey.delete(windowKey)
+      }
+      scheduleRebuildAppMenu()
+      return true
     }
   }
 
@@ -121,6 +156,8 @@ export function createBotViewWindowHost(deps: {
   return {
     ...host,
     dispose: () => {
+      unsubscribeWindows()
+      activeBotByWindowKey.clear()
       if (activeBotViewWindowHost === host) {
         activeBotViewWindowHost = null
       }
@@ -170,5 +207,18 @@ export function registerBotViewWindowIpc(
     return entry?.kind === 'bot-view' && botViewHost && typeof rawTitle === 'string'
       ? botViewHost.updateBotViewTitle(entry.windowKey, rawTitle)
       : false
+  })
+
+  bindHandler(OWNERSHIP_SET_ACTIVE_BOT_TARGET_CHANNEL, (event, rawTarget: unknown): boolean => {
+    assertFullTrust(OWNERSHIP_SET_ACTIVE_BOT_TARGET_CHANNEL, event.sender)
+    const entry = windowOfSender(event.sender)
+    if (!entry || entry.kind === 'bot-view' || !botViewHost) {
+      return false
+    }
+    const target = rawTarget === null ? null : parseBotViewTarget(rawTarget)
+    if (rawTarget !== null && !target) {
+      return false
+    }
+    return botViewHost.setWindowActiveBotTarget(entry.windowKey, target)
   })
 }

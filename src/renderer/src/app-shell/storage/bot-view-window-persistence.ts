@@ -228,11 +228,46 @@ function startBotViewWindowPersistence(): () => void {
   }
 }
 
-export function useBotViewWindowPersistence(): void {
-  useEffect(() => {
-    if (!isBotViewWindow()) {
+function startActiveBotMenuTargetSync(): () => void {
+  let lastKey: string | null | undefined
+  const sync = (): void => {
+    const setActiveBotTarget = window.api?.ownership?.setActiveBotTarget
+    if (!setActiveBotTarget) {
       return
     }
-    return startBotViewWindowPersistence()
+    const bot = findActiveBotForState(useAppStore.getState(), readBots())
+    const target = bot
+      ? {
+          hostId: bot.hostId,
+          botId: bot.id,
+          homeWorkspaceKey: folderWorkspaceKey(bot.folderWorkspaceId),
+          title: bot.name
+        }
+      : null
+    const nextKey = target ? `${target.hostId}\0${target.botId}\0${target.title}` : null
+    if (nextKey === lastKey) {
+      return
+    }
+    lastKey = nextKey
+    void setActiveBotTarget(target).catch(() => {})
+  }
+  const unsubscribeStore = subscribeAppStoreKeys(
+    ['activeWorktreeId', 'activeWorkspaceExecutionHostId'],
+    sync
+  )
+  const unsubscribeBots = subscribeToBotChanges(sync)
+  sync()
+  return () => {
+    unsubscribeStore()
+    unsubscribeBots()
+  }
+}
+
+export function useBotViewWindowPersistence(): void {
+  useEffect(() => {
+    if (isBotViewWindow()) {
+      return startBotViewWindowPersistence()
+    }
+    return startActiveBotMenuTargetSync()
   }, [])
 }

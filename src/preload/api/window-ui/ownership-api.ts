@@ -44,10 +44,10 @@ export type WindowOwnershipApi = {
   getBotViewState?: () => Promise<BotViewWindowPayload | null>
   saveBotViewState?: (payload: BotViewWindowPayload) => Promise<boolean>
   updateBotViewTitle?: (title: string) => Promise<boolean>
+  setActiveBotTarget?: (target: BotViewTarget | null) => Promise<boolean>
   onBotOpen?: (callback: (request: BotOpenRequest) => void) => () => void
   consumePendingBotOpen?: () => Promise<BotOpenRequest | null>
   onMoveRemoteFolderToNewWindow?: (callback: (ref: WindowWorkspaceRef) => void) => () => void
-  onOpenRemoteBotInNewWindow?: (callback: (ref: WindowWorkspaceRef) => void) => () => void
   launchAgent: (request: OwnershipAgentLaunchRequest) => Promise<OwnershipAgentLaunchResult>
   onLaunchAgent: (callback: (request: OwnershipAgentLaunchRequest) => void) => () => void
   replyLaunchAgentResult: (ack: OwnershipAgentLaunchAck) => void

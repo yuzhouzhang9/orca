@@ -423,6 +423,7 @@ test('@golden multi-window bot-view journey: same bot open in multiple windows w
 
       // 7. Quit & restore: bot-view restores with Beta Bot rendered while Main stays on Alpha Bot.
       await quitAppPreservingWindowList(currentApp)
+      await session.close(currentApp)
       currentApp = undefined
 
       const secondLaunch = await session.launch({ extraEnv: stubEnv })

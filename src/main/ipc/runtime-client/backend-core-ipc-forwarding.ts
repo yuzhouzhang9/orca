@@ -46,7 +46,7 @@ const PORT_DISCONNECTED_MESSAGE = 'Orca disconnected. Try again after it reconne
 
 function resolveCoreSenderWindow(sender: WebContents, channel: BackendCoreIpcInvokeChannel) {
   if (channel.startsWith('worktrees:')) {
-    return worktreeSenderWindow(sender)
+    return worktreeSenderWindow(sender, channel)
   }
   const entry = windowOfSender(sender)
   if (entry?.trust !== 'full' || !isFullAppWindowKind(entry.kind)) {
