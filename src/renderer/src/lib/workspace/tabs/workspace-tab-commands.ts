@@ -155,9 +155,7 @@ export function moveActiveTab(worktreeId: string | null, direction: -1 | 1): boo
     return false
   }
   // Step past visible neighbors in drawn order, so a stale order entry never swallows the move.
-  const navOrder = displayedTabNavOrder(state, worktreeId)
-  const { refs } = navOrder
-  const pinnedHomeTabId = isBotViewWindow() ? null : navOrder.pinnedHomeTabId
+  const { refs, pinnedHomeTabId } = displayedTabNavOrder(state, worktreeId)
   // A bot's Home keeps its fixed slot at the left: it does not move, and nothing moves past it.
   if (tabId === pinnedHomeTabId) {
     return false

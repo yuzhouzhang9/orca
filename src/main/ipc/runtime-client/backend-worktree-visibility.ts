@@ -30,10 +30,23 @@ export function windowTableRowOf(entry: AppWindowEntry | null): BackendWindowTab
   }
 }
 
-export function worktreeSenderWindow(sender: WebContents) {
+const BOT_VIEW_ALLOWED_WORKTREE_CHANNELS: ReadonlySet<string> = new Set([
+  'worktrees:listRetiredNames',
+  'worktrees:listDetected',
+  'worktrees:listKnownForExecutionHost',
+  'worktrees:cancelListDetected',
+  'worktrees:listLineage',
+  'worktrees:getBranchRenameFailureOutput',
+  'worktrees:getBranchAutoRenameRetryAvailability'
+])
+
+export function worktreeSenderWindow(sender: WebContents, channel?: string) {
   const entry = windowOfSender(sender)
   if (entry?.trust !== 'full' || !isFullAppWindowKind(entry.kind)) {
     throw new Error('Worktree requests require a full window')
+  }
+  if (entry.kind === 'bot-view' && channel && !BOT_VIEW_ALLOWED_WORKTREE_CHANNELS.has(channel)) {
+    throw new Error(`Worktree mutation (${channel}) is not permitted from a bot-view window`)
   }
   return { kind: entry.kind, windowKey: entry.windowKey }
 }

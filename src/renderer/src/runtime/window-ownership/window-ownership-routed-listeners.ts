@@ -32,20 +32,6 @@ export function installBotOpenRoutingListener(unsubs: (() => void)[]): void {
       )
     )
   }
-  if (ownership?.onOpenRemoteBotInNewWindow) {
-    const remoteBotViewHandlers = createLazyEventBridge(
-      () => import('@/lib/bot-view/bot-view-local-tabs'),
-      'bot-view-remote-open'
-    )
-    unsubs.push(
-      remoteBotViewHandlers.dispose,
-      ownership.onOpenRemoteBotInNewWindow(
-        remoteBotViewHandlers.bind(
-          (module, ref: WindowWorkspaceRef) => void module.handleOpenRemoteBotInNewWindow(ref)
-        )
-      )
-    )
-  }
   const consumePending = ownership?.consumePendingBotOpen
   if (consumePending) {
     void consumePending()

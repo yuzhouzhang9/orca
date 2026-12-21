@@ -11,6 +11,7 @@ export const OWNERSHIP_OPEN_BOT_VIEW_CHANNEL = 'ownership:openBotView'
 export const OWNERSHIP_GET_BOT_VIEW_STATE_CHANNEL = 'ownership:getBotViewState'
 export const OWNERSHIP_SAVE_BOT_VIEW_STATE_CHANNEL = 'ownership:saveBotViewState'
 export const OWNERSHIP_UPDATE_BOT_VIEW_TITLE_CHANNEL = 'ownership:updateBotViewTitle'
+export const OWNERSHIP_SET_ACTIVE_BOT_TARGET_CHANNEL = 'ownership:setActiveBotTarget'
 
 const MAX_LAYOUT_DEPTH = 32
 

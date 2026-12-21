@@ -113,15 +113,18 @@ export async function hydrateBotViewWindowStartupState(): Promise<void> {
   const getState =
     typeof window !== 'undefined' ? window.api?.ownership?.getBotViewState : undefined
   let payload: BotViewWindowPayload | null = null
+  let readSucceeded = true
   if (getState) {
     try {
       payload = await getState()
     } catch (error) {
+      readSucceeded = false
       console.warn('[bot-view] Failed to read initial bot view state:', error)
     }
   }
   loadedInitialPayload = payload
-  initialPayloadLoaded = true
+  // Only enable save-back when the initial read succeeded so an IPC failure never overwrites saved views.
+  initialPayloadLoaded = readSucceeded
   applyBotViewWindowPayloadToStore(payload)
 }
 
