@@ -32,7 +32,7 @@ import {
   isTabOwnedByThisWindow,
   routeWorkspaceSelectionToOwner
 } from './workspace/ownership/window-ownership-client'
-import { openBotViewChatTab } from './bot-view/bot-view-local-tabs'
+import { openBotViewHomeTab } from './bot-view/bot-view-local-tabs'
 import {
   isBotHomeTabOwnedLocally,
   isFromOwnerRouting,
@@ -170,56 +170,13 @@ export async function openBotHomeTab(bot: Bot, options?: BotHomeOpenOptions): Pr
     }
   }
   if (isBotViewWindow()) {
-    const intent = watchChatOpenIntent()
-    const worktreeId = folderWorkspaceKey(bot.folderWorkspaceId)
-    let callerCurrentActive = true
-    const callerCurrent = (): boolean =>
-      callerCurrentActive ? options?.current?.() !== false : readSharedBotPendingOpen() === null
-    const stillWanted = (): boolean => callerCurrent() && !intent.moved()
-    try {
-      if (!useAppStore.getState().getKnownWorktreeById(worktreeId, bot.hostId)) {
-        await useAppStore.getState().fetchFolderWorkspaces({
-          runtimeEnvironmentId: runtimeTargetEnvironmentId(botHostTarget(bot.hostId))
-        })
-      }
-      if (!stillWanted()) {
-        return false
-      }
-      const before = callerCurrent()
-      const opened = intent.navigate(() => openBotHome(bot))
-      if (opened && before && !callerCurrent()) {
-        callerCurrentActive = false
-      }
-      if (!opened) {
-        return false
-      }
-      const chatSessionId = bot.chatSessionId ?? (await readChatSessionId())
-      if (!stillWanted()) {
-        return false
-      }
-      if (chatSessionId) {
-        intent.navigate(() => {
-          openBotViewChatTab({
-            worktreeId,
-            executionHostId: bot.hostId,
-            sessionId: chatSessionId,
-            agent: bot.agent
-          })
-        })
-        if (options?.draft) {
-          appendNativeChatDraftCache(
-            structuredAgentSessionDraftScopeKey(chatSessionId),
-            options.draft
-          )
-          requestNativeChatComposerFocus(structuredAgentSessionTabId(chatSessionId), {
-            revealDraft: true
-          })
-        }
-      }
-      return true
-    } finally {
-      intent.stop()
-    }
+    return openBotViewHomeTab({
+      bot,
+      draft: options?.draft,
+      current: options?.current,
+      openHome: openBotHome,
+      readChatSessionId
+    })
   }
   const intent = watchChatOpenIntent()
   const worktreeId = folderWorkspaceKey(bot.folderWorkspaceId)
