@@ -22571,7 +22571,8 @@
         "attach": "添加附件",
         "tooManyAttachments": "每个回答最多可附加 {{count}} 个文件。",
         "noAttachments": "此问题仅允许选择选项，不能附加文件。",
-        "attachFolded": "请展开问题以在回答中添加附件。"
+        "attachFolded": "请展开问题以在回答中添加附件。",
+        "copyOption": "复制选项"
       },
       "approval": {
         "title": "允许 {{value0}}？",

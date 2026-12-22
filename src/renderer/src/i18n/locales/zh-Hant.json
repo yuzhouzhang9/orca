@@ -23978,7 +23978,8 @@
         "attach": "附加檔案",
         "tooManyAttachments": "每個回答最多可附加 {{count}} 個檔案。",
         "noAttachments": "此問題僅接受選項回答，無法一併附加檔案。",
-        "attachFolded": "請先展開此問題，才能為其回答附加檔案。"
+        "attachFolded": "請先展開此問題，才能為其回答附加檔案。",
+        "copyOption": "複製選項"
       },
       "ask": {
         "awaiting": "等待使用者輸入：",

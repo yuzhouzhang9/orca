@@ -270,6 +270,7 @@ export function createSecondaryFullWindowOpener(deps: {
         appWindowList.ui.get(params.windowKey)?.uiZoomLevel ??
         resolveMainWindowZoomLevel(nativeSettings),
       showOnReady: params.showOnReady,
+      routeMacAppPaste: true,
       nativeSettings,
       getKeybindings
     })
