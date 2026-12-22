@@ -483,4 +483,40 @@ describe('NativeChatQuestionCard in a short dock', () => {
   it('still lets a card with options scroll first', () => {
     expect(fitLevelFor(tabsOrSpaces)).toBe('queue composer card')
   })
+
+  it('copies an option label and description without selecting or submitting it', async () => {
+    const writeClipboardText = vi.fn().mockResolvedValue(undefined)
+    const previousApi = window.api
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test stubs only the clipboard IPC used by NativeChatCopyButton
+    window.api = { ui: { writeClipboardText } } as unknown as typeof window.api
+    const onAnswer = vi.fn()
+    try {
+      renderCard({
+        onAnswer,
+        prompt: {
+          questions: [
+            {
+              question: 'Pick a target',
+              header: 'Target',
+              multiSelect: false,
+              options: [
+                {
+                  label: 'Main branch (Recommended)',
+                  description: 'Keep history clean'
+                }
+              ]
+            }
+          ]
+        }
+      })
+      const copyBtn = getByLabelText(container, 'Copy option')
+      await act(async () => {
+        copyBtn.click()
+      })
+      expect(writeClipboardText).toHaveBeenCalledWith('Main branch\nKeep history clean')
+      expect(onAnswer).not.toHaveBeenCalled()
+    } finally {
+      window.api = previousApi
+    }
+  })
 })

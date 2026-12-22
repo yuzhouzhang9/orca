@@ -8,6 +8,7 @@ const mockHost = vi.hoisted(
     allWindows: BrowserWindow[]
     getAllWindowsCalls: number
     quitCalls: number
+    lastOpenAppWindowOptions: Record<string, unknown> | null
     mainProcessState: {
       isServeMode: boolean
       hasOpenedMainWindow: boolean
@@ -17,6 +18,7 @@ const mockHost = vi.hoisted(
     allWindows: [],
     getAllWindowsCalls: 0,
     quitCalls: 0,
+    lastOpenAppWindowOptions: null,
     mainProcessState: {
       isServeMode: false,
       hasOpenedMainWindow: true
@@ -76,7 +78,8 @@ function asBrowserWindow(win: FakeWindow): BrowserWindow {
 }
 
 vi.mock('../app-window-factory', () => ({
-  openAppWindow: () => {
+  openAppWindow: (options: Record<string, unknown>) => {
+    mockHost.lastOpenAppWindowOptions = options
     const win = new FakeWindow()
     mockHost.fakeWindows.push(win)
     return asBrowserWindow(win)
@@ -112,6 +115,7 @@ afterEach(() => {
   mockHost.allWindows = []
   mockHost.getAllWindowsCalls = 0
   mockHost.quitCalls = 0
+  mockHost.lastOpenAppWindowOptions = null
 })
 
 function openWithHandler(
@@ -309,5 +313,10 @@ describe('last pop-out close quit transition', () => {
       expect(mockHost.quitCalls).toBe(0)
       expect(transferCalls).toBe(1)
     }
+  })
+
+  it('enables macOS Cmd+V app-menu paste routing for secondary full windows', () => {
+    openWithHandler(async () => true)
+    expect(mockHost.lastOpenAppWindowOptions?.routeMacAppPaste).toBe(true)
   })
 })

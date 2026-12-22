@@ -24007,7 +24007,8 @@
         "attach": "Attach files",
         "tooManyAttachments": "An answer takes up to {{count}} files.",
         "noAttachments": "This question takes a choice only, so files cannot go with it.",
-        "attachFolded": "Open the question to attach files to its answer."
+        "attachFolded": "Open the question to attach files to its answer.",
+        "copyOption": "Copy option"
       },
       "ask": {
         "awaiting": "Awaiting user input:",

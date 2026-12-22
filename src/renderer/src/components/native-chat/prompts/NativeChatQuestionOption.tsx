@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
+import { NativeChatCopyButton } from '../messages/actions/NativeChatCopyButton'
 import { NativeChatQuestionText } from './NativeChatQuestionText'
 import { nativeChatQuestionOptionLabel } from '../../../../../shared/native-chat/input/questions/native-chat-question-option-label'
 import { detectMarkdownTextDirection } from '@/components/comment-markdown/markdown-text-direction'
@@ -33,13 +34,14 @@ export function NativeChatQuestionOption({
 }): React.JSX.Element {
   const t = useTranslate()
   const { shown, recommended } = nativeChatQuestionOptionLabel(label)
+  const copyText = description ? `${shown}\n${description}` : shown
   return (
     // The tile wraps the row and its preview, so the preview reads as part of the picked option.
     // One root whether or not the preview shows, so selecting never remounts the focused row.
     // Focus is an outline outside the tile and picked is a ring inside it, so a focused row never reads as picked.
     <div
       className={cn(
-        'rounded-[10px] outline-offset-2 outline-foreground/45 transition-colors has-[>button:focus-visible]:outline-2 has-[>button:focus-visible]:outline-solid',
+        'group/option relative rounded-[10px] outline-offset-2 outline-foreground/45 transition-colors has-[>button:focus-visible]:outline-2 has-[>button:focus-visible]:outline-solid',
         selected
           ? 'bg-accent text-accent-foreground ring-[1.5px] ring-inset ring-foreground/45'
           : 'bg-foreground/5 text-foreground has-[>button:hover]:bg-foreground/8'
@@ -68,7 +70,7 @@ export function NativeChatQuestionOption({
         }}
         data-native-chat-question-option
         aria-pressed={selected}
-        className="flex w-full items-start gap-2.5 rounded-[10px] px-3 py-2.5 text-start focus-visible:outline-none disabled:pointer-events-none"
+        className="flex w-full items-start gap-2.5 rounded-[10px] py-2.5 pr-9 pl-3 text-start focus-visible:outline-none disabled:pointer-events-none"
       >
         <span
           className={cn(
@@ -121,6 +123,11 @@ export function NativeChatQuestionOption({
           />
         </div>
       ) : null}
+      <NativeChatCopyButton
+        text={copyText}
+        label={t('components.native-chat.question.copyOption', 'Copy option')}
+        className="absolute top-2 right-2 opacity-0 transition-opacity group-hover/option:opacity-100 focus-visible:opacity-100"
+      />
     </div>
   )
 }
